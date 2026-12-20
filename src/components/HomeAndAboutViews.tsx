@@ -125,7 +125,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="relative z-20 max-w-4xl mx-auto px-6 text-center space-y-6 pt-12">
           {/* Small Uppercase Kicker */}
           <p className="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-white/90 font-medium">
-            ONE GROUP • MULTIPLE INDUSTRIES • EST. 2026
+            TECHNOLOGY & SOFTWARE ENGINEERING • MULTIPLE INDUSTRIES • EST. 2026
           </p>
 
           {/* Tall Editorial Two-Line Serif Headline */}
@@ -136,8 +136,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </h1>
 
           {/* Short Two-Line Centered Subtitle */}
-          <p className="text-sm sm:text-base md:text-lg text-white/90 font-light max-w-xl mx-auto leading-relaxed">
-            We bring technology, digital media, logistics, food production, and long-term investments into one coordinated ecosystem.
+          <p className="text-sm sm:text-base md:text-lg text-white/90 font-light max-w-2xl mx-auto leading-relaxed">
+            Led by website development, IT solutions, and software engineering — alongside digital media, logistics, food production, and long-term investments in one coordinated ecosystem.
           </p>
 
           {/* Single Centered Warm Pill Button with Italic Serif Text (Exact Serein Style) */}
@@ -165,31 +165,34 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 Invest With Us.
               </h2>
               <p className="font-serif italic text-xl sm:text-2xl text-[#8B5E4B] font-normal">
-                Building High-Impact Ventures Across East Africa
+                Technology, Website Development & Software Engineering — Plus Multi-Industry Ventures
               </p>
             </div>
 
             <p className="text-sm sm:text-base text-[#525D58] font-light leading-relaxed max-w-xl mx-auto lg:mx-0">
-              CREST GROUP is a diversified corporate enterprise operating across proprietary software, Artificial Intelligence, modern freight logistics, agro-processing, and commercial real estate. We invite project sponsors, equity partners, and strategic co-funders to co-build and accelerate our flagship ventures.
+              At CREST GROUP, we specialize in Technology, Website Design &amp; Development, IT Solutions, and full-cycle Software Engineering — building custom websites, web &amp; mobile applications, enterprise software, AI systems, and complete IT infrastructure. Alongside our core technology practice, we invite clients, project sponsors, and strategic partners to explore and co-build our other high-impact ventures across East Africa.
             </p>
 
             {/* Clean Venture Highlights (Pure Typography - No Boxes / No Forms) */}
             <div className="pt-2 pb-2 space-y-3 border-l-2 border-[#8B5E4B]/40 pl-5 text-left max-w-xl mx-auto lg:mx-0">
+              <p className="text-[11px] uppercase tracking-[0.22em] font-semibold text-[#8B5E4B]">
+                Other Services
+              </p>
               <div>
                 <span className="font-serif font-semibold text-sm sm:text-base text-[#1A1A19]">Copetra AI Engine</span>
-                <span className="text-xs sm:text-sm text-[#525D58] block font-light">Enterprise AI & Decision Workflow Automation</span>
+                <span className="text-xs sm:text-sm text-[#525D58] block font-light">Enterprise AI &amp; Decision Workflow Automation</span>
               </div>
               <div>
                 <span className="font-serif font-semibold text-sm sm:text-base text-[#1A1A19]">Cargoo Freight Marketplace</span>
-                <span className="text-xs sm:text-sm text-[#525D58] block font-light">Logistics Technology & Regional Fleet Network</span>
+                <span className="text-xs sm:text-sm text-[#525D58] block font-light">Logistics Technology &amp; Regional Fleet Network</span>
               </div>
               <div>
                 <span className="font-serif font-semibold text-sm sm:text-base text-[#1A1A19]">Crest Creamery Foods</span>
-                <span className="text-xs sm:text-sm text-[#525D58] block font-light">Artisanal Dairy & Industrial Confectionery Plant</span>
+                <span className="text-xs sm:text-sm text-[#525D58] block font-light">Artisanal Dairy &amp; Industrial Confectionery Plant</span>
               </div>
               <div>
                 <span className="font-serif font-semibold text-sm sm:text-base text-[#1A1A19]">Commercial Real Estate</span>
-                <span className="text-xs sm:text-sm text-[#525D58] block font-light">Strategic Land Acquisition & Cold-Chain Agribusiness Hubs</span>
+                <span className="text-xs sm:text-sm text-[#525D58] block font-light">Strategic Land Acquisition &amp; Cold-Chain Agribusiness Hubs</span>
               </div>
             </div>
 
@@ -266,7 +269,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 Our Identity
               </h2>
               <p className="text-sm sm:text-base text-[#525D58] font-light leading-relaxed">
-                Unlike a conventional company website, this platform represents the entire CREST GROUP ecosystem—serving as a central digital gateway where customers, corporate partners, and investors can discover services, explore proprietary products, request quotations, and establish strategic partnerships.
+                Led by our flagship Technology, Website Development, IT &amp; Software Engineering practice, this platform represents the entire CREST GROUP ecosystem—serving as a central digital gateway where clients, corporate partners, and investors can commission websites and software systems, explore proprietary products, request quotations, and access our other industries.
               </p>
               <div className="pt-2">
                 <button
@@ -300,7 +303,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   Mission
                 </h3>
                 <p className="text-xs text-[#525D58] font-light leading-relaxed">
-                  To build scalable digital platforms, high-impact media strategies, efficient freight networks, quality food products, and enduring cross-sector ventures.
+                  To deliver world-class websites, custom software engineering, and IT solutions—while scaling high-impact media, freight logistics, food production, and cross-sector ventures.
                 </p>
               </div>
 
@@ -312,7 +315,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   Positioning
                 </h3>
                 <p className="text-xs text-[#525D58] font-light leading-relaxed">
-                  A diversified, technology-driven business group uniting 8 specialized divisions under one seamless digital architecture.
+                  A technology-first business group specializing in website development, IT &amp; software engineering, uniting 8 specialized divisions under one seamless ecosystem.
                 </p>
               </div>
             </div>
@@ -343,7 +346,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               Our Ecosystem
             </h2>
             <p className="text-sm text-[#525D58] font-light max-w-xl mt-1">
-              Explore our core sectors—complete with activities, proprietary solutions, projects, and direct inquiry gateways.
+              Starting with our core Technology, Website Development, IT &amp; Software Engineering practice, explore all our sectors, proprietary solutions, and direct inquiry gateways.
             </p>
           </div>
 
@@ -567,7 +570,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
             Building a Diversified, Technology-Driven Business Institution.
           </p>
           <p className="text-sm sm:text-base text-[#525D58] font-light leading-relaxed max-w-2xl mx-auto">
-            Established in 2026, CREST GROUP brings together software engineering, Artificial Intelligence, digital communication, smart logistics, consumer products, real estate, agribusiness, education, and strategic investments under one disciplined corporate umbrella.
+            Established in 2026, CREST GROUP leads with Technology, Website Development, IT Solutions, and Software Engineering—expanding into Artificial Intelligence, digital communication, smart logistics, consumer products, real estate, agribusiness, education, and strategic investments under one disciplined corporate umbrella.
           </p>
         </div>
       </section>

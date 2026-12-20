@@ -18,7 +18,13 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
-import { constantTimeEqual, validatePasswordPolicy } from './crypto.mjs';
+import {
+  constantTimeEqual,
+  validatePasswordPolicy,
+  createSignedBotChallenge,
+  verifySignedBotChallenge,
+  computeSubmissionFingerprint
+} from './crypto.mjs';
 import { createEncryptedDbBackup, listEncryptedBackups, verifyEncryptedBackup } from './backup.mjs';
 import { applySecurityHeaders, isRequestHttps } from './securityHeaders.mjs';
 import {
@@ -53,6 +59,8 @@ import {
   checkRateLimit,
   recordRateLimitAttempt,
   resetRateLimit,
+  consumeBotChallengeOnce,
+  claimSubmissionFingerprint,
   appendAuditLog,
   verifyAuditLogChain,
   getRecentAuditLogs,
@@ -98,7 +106,9 @@ const LOGIN_USER_MAX_ATTEMPTS = 10;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
 
-const PUBLIC_FORM_MAX_ATTEMPTS = 12;
+const PUBLIC_FORM_MAX_ATTEMPTS = 4; // Strict per-IP anti-spam booking cap per 15 min
+const PUBLIC_GLOBAL_MAX_ATTEMPTS = 30; // Global surge cap across all IPs per 15 min
+const PUBLIC_CHALLENGE_MAX_ATTEMPTS = 30; // Challenge fetch cap per IP per 15 min
 const PUBLIC_FORM_WINDOW_MS = 15 * 60 * 1000;
 const PUBLIC_FORM_LOCKOUT_MS = 15 * 60 * 1000;
 
@@ -232,7 +242,7 @@ function isHostAllowed(hostValue) {
  * 2. Host header allowlist prevents Host+Origin spoofing.
  * 3. Origin (or Referer fallback) must match allowed host.
  */
-function verifySameOrigin(req) {
+function verifySameOrigin(req, { requireOrigin = false } = {}) {
   const secFetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
   if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
     return false;
@@ -263,6 +273,86 @@ function verifySameOrigin(req) {
     }
   }
 
+  return !requireOrigin;
+}
+
+/**
+ * 5-Layer Public Anti-Bot Gate (Blocks curl scripts, proxy botnets, rapid autofill,
+ * token replay, honeypot bots, and duplicate spam submissions).
+ */
+function enforcePublicAntiBot(req, res, ip, body, email, textBody) {
+  // Layer 1: Require valid browser Origin/Referer + Sec-Fetch-Site same-origin
+  if (!verifySameOrigin(req, { requireOrigin: true })) {
+    appendAuditLog({ actor: 'BOT_GUARD', action: 'BOT_BLOCKED_ORIGIN', ip });
+    sendJson(req, res, 403, { error: 'Origin verification failed.', code: 'ORIGIN_REJECTED' });
+    return false;
+  }
+
+  // Layer 2: Per-IP (4/15m) + Global Surge Cap (30/15m across all IPs)
+  const ipBucket = `public_form:${ip}`;
+  const globalBucket = 'public_form_global';
+  const ipRl = checkRateLimit(ipBucket, PUBLIC_FORM_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS);
+  const globalRl = checkRateLimit(globalBucket, PUBLIC_GLOBAL_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS);
+
+  if (!ipRl.allowed || !globalRl.allowed) {
+    const retryAfter = Math.max(ipRl.retryAfterSec, globalRl.retryAfterSec, 60);
+    appendAuditLog({
+      actor: 'BOT_GUARD',
+      action: 'BOT_BLOCKED_RATE_LIMIT',
+      ip,
+      details: { globalBlocked: !globalRl.allowed, retryAfterSec: retryAfter }
+    });
+    sendJson(
+      req,
+      res,
+      429,
+      {
+        error: `Too many booking attempts. Please wait ${retryAfter}s or call Support 0779 304 500.`,
+        code: 'RATE_LIMITED'
+      },
+      { 'Retry-After': String(retryAfter) }
+    );
+    return false;
+  }
+
+  // Layer 3: Signed Single-Use Challenge + Min Human Dwell Time (>=3s) + 14-bit SHA-256 PoW
+  const check = verifySignedBotChallenge(body.botToken, body.botProof);
+  if (!check.valid) {
+    recordRateLimitAttempt(ipBucket, PUBLIC_FORM_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS, PUBLIC_FORM_LOCKOUT_MS);
+    appendAuditLog({
+      actor: 'BOT_GUARD',
+      action: `BOT_BLOCKED_${check.code}`,
+      ip
+    });
+    const status = check.code === 'BOT_TOO_FAST' || check.code === 'BOT_CHALLENGE_EXPIRED' ? 400 : 403;
+    sendJson(req, res, status, { error: check.reason, code: check.code });
+    return false;
+  }
+
+  // Atomic single-use token consumption (stops replay attacks)
+  if (!consumeBotChallengeOnce(check.challengeId)) {
+    recordRateLimitAttempt(ipBucket, PUBLIC_FORM_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS, PUBLIC_FORM_LOCKOUT_MS);
+    appendAuditLog({ actor: 'BOT_GUARD', action: 'BOT_BLOCKED_REPLAY', ip });
+    sendJson(req, res, 403, {
+      error: 'Security challenge already consumed. Please refresh the form to book again.',
+      code: 'CHALLENGE_REPLAYED'
+    });
+    return false;
+  }
+
+  // Layer 4: Duplicate payload suppression (blocks identical spam within 1 hour)
+  const fp = computeSubmissionFingerprint(email, textBody);
+  if (!claimSubmissionFingerprint(fp)) {
+    appendAuditLog({ actor: 'BOT_GUARD', action: 'BOT_BLOCKED_DUPLICATE', ip });
+    sendJson(req, res, 409, {
+      error: 'An identical booking/submission was already received recently. Need urgent help? Call 0779 304 500.',
+      code: 'DUPLICATE_SUBMISSION'
+    });
+    return false;
+  }
+
+  recordRateLimitAttempt(ipBucket, PUBLIC_FORM_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS, PUBLIC_FORM_LOCKOUT_MS);
+  recordRateLimitAttempt(globalBucket, PUBLIC_GLOBAL_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS, PUBLIC_FORM_LOCKOUT_MS);
   return true;
 }
 
@@ -375,6 +465,7 @@ async function handleRequest(req, res) {
         crypto: {
           passwordKdf: 'Async Argon2id (m=64MiB, t=3, p=1) + RFC 9106 Pepper + Concurrency Cap',
           mfa: 'RFC 6238 TOTP (Replay Protected)',
+          antiBot: 'HMAC Signed Single-Use Challenge + 14-bit SHA-256 PoW + Min Dwell + Honeypot + Global Surge Cap',
           piiEncryption: 'AES-256-GCM (Record-Bound AAD)',
           auditIntegrity: 'HMAC-SHA256 Hash Chain',
           sessionStorage: 'Server-Side SHA-256 Hashed + HttpOnly SameSite=Strict Cookie'
@@ -383,31 +474,35 @@ async function handleRequest(req, res) {
     }
 
     // ------------------------------------------------------------------------
-    // PUBLIC CATALOG (READ-ONLY, ZERO PII)
+    // PUBLIC CATALOG & ANTI-BOT CRYPTOGRAPHIC CHALLENGE
     // ------------------------------------------------------------------------
     if (pathname === '/api/public/catalog' && method === 'GET') {
       return sendJson(req, res, 200, { additions: getCmsAdditions() });
     }
 
-    // ------------------------------------------------------------------------
-    // PUBLIC WRITE-ONLY SUBMISSIONS
-    // ------------------------------------------------------------------------
-    if (pathname === '/api/public/inquiries' && method === 'POST') {
-      if (!verifySameOrigin(req)) return sendJson(req, res, 403, { error: 'Origin rejected.' });
-      const bucket = `public_form:${ip}`;
-      const rl = checkRateLimit(bucket, PUBLIC_FORM_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS);
+    if (pathname === '/api/public/challenge' && method === 'GET') {
+      const chBucket = `public_challenge:${ip}`;
+      const rl = checkRateLimit(chBucket, PUBLIC_CHALLENGE_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS);
       if (!rl.allowed) {
         return sendJson(
           req,
           res,
           429,
-          { error: `Too many submissions. Please wait ${rl.retryAfterSec}s before trying again.` },
+          { error: `Too many challenge requests. Retry in ${rl.retryAfterSec}s.` },
           { 'Retry-After': String(rl.retryAfterSec) }
         );
       }
-      recordRateLimitAttempt(bucket, PUBLIC_FORM_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS, PUBLIC_FORM_LOCKOUT_MS);
+      recordRateLimitAttempt(chBucket, PUBLIC_CHALLENGE_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS, PUBLIC_FORM_LOCKOUT_MS);
+      return sendJson(req, res, 200, createSignedBotChallenge());
+    }
+
+    // ------------------------------------------------------------------------
+    // PUBLIC WRITE-ONLY SUBMISSIONS (5-LAYER ANTI-BOT + AES-256-GCM ENCRYPTED)
+    // ------------------------------------------------------------------------
+    if (pathname === '/api/public/inquiries' && method === 'POST') {
       const body = await readJsonBody(req);
       const valid = validateInquiryPayload(body);
+      if (!enforcePublicAntiBot(req, res, ip, body, valid.email, valid.message)) return;
       const created = createInquiryRecord(valid);
       appendAuditLog({
         actor: 'PUBLIC_VISITOR',
@@ -419,21 +514,9 @@ async function handleRequest(req, res) {
     }
 
     if (pathname === '/api/public/partnerships' && method === 'POST') {
-      if (!verifySameOrigin(req)) return sendJson(req, res, 403, { error: 'Origin rejected.' });
-      const bucket = `public_form:${ip}`;
-      const rl = checkRateLimit(bucket, PUBLIC_FORM_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS);
-      if (!rl.allowed) {
-        return sendJson(
-          req,
-          res,
-          429,
-          { error: `Too many submissions. Please wait ${rl.retryAfterSec}s before trying again.` },
-          { 'Retry-After': String(rl.retryAfterSec) }
-        );
-      }
-      recordRateLimitAttempt(bucket, PUBLIC_FORM_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS, PUBLIC_FORM_LOCKOUT_MS);
       const body = await readJsonBody(req);
       const valid = validatePartnershipPayload(body);
+      if (!enforcePublicAntiBot(req, res, ip, body, valid.email, valid.proposalSummary)) return;
       const created = createPartnershipRecord(valid);
       appendAuditLog({
         actor: 'PUBLIC_VISITOR',
@@ -445,21 +528,9 @@ async function handleRequest(req, res) {
     }
 
     if (pathname === '/api/public/applications' && method === 'POST') {
-      if (!verifySameOrigin(req)) return sendJson(req, res, 403, { error: 'Origin rejected.' });
-      const bucket = `public_form:${ip}`;
-      const rl = checkRateLimit(bucket, PUBLIC_FORM_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS);
-      if (!rl.allowed) {
-        return sendJson(
-          req,
-          res,
-          429,
-          { error: `Too many submissions. Please wait ${rl.retryAfterSec}s before trying again.` },
-          { 'Retry-After': String(rl.retryAfterSec) }
-        );
-      }
-      recordRateLimitAttempt(bucket, PUBLIC_FORM_MAX_ATTEMPTS, PUBLIC_FORM_WINDOW_MS, PUBLIC_FORM_LOCKOUT_MS);
       const body = await readJsonBody(req);
       const valid = validateApplicationPayload(body);
+      if (!enforcePublicAntiBot(req, res, ip, body, valid.email, valid.coverNote)) return;
       const created = createApplicationRecord(valid);
       appendAuditLog({
         actor: 'PUBLIC_VISITOR',

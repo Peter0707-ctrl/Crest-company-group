@@ -29,6 +29,7 @@ import {
   validateAndSanitizeEmail,
   validateAndSanitizePhone
 } from '../utils/sanitizer';
+import { prepareFormSecurityChallenge } from '../utils/apiClient';
 
 /* ============================================================================
    C. OUR BUSINESSES VIEW (WHITE & CREAM LALA SALAMA AESTHETIC)
@@ -900,6 +901,10 @@ export const PartnershipsView: React.FC<PartnershipsViewProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  useEffect(() => {
+    prepareFormSecurityChallenge().catch(() => {});
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -1356,6 +1361,10 @@ export const ContactView: React.FC<ContactViewProps> = ({
   const selectedDivisionObj =
     divisions.find((d) => d.name.toLowerCase() === division.toLowerCase()) || divisions[0];
   const divisionActivities = selectedDivisionObj?.activities || [];
+
+  useEffect(() => {
+    prepareFormSecurityChallenge().catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (defaultDivision) setDivision(resolveDivisionName(defaultDivision));

@@ -83,6 +83,7 @@ const PII_AEAD_KEY = deriveDomainKey('crest-aead-pii-aes256gcm-v1');
 const PASSWORD_PEPPER_KEY = deriveDomainKey('crest-argon2id-pepper-v1');
 const AUDIT_HMAC_KEY = deriveDomainKey('crest-audit-chain-hmac-sha256-v1');
 const BACKUP_AEAD_KEY = deriveDomainKey('crest-db-backup-aes256gcm-v1');
+const BOT_CHALLENGE_KEY = deriveDomainKey('crest-antibot-challenge-hmac-v1');
 
 /**
  * Constant-time string equality using fixed-size SHA-256 HMAC digests
@@ -250,6 +251,87 @@ export function computeAuditHash(prevHash, entryPayload) {
     .createHmac('sha256', AUDIT_HMAC_KEY)
     .update(`${prevHash}|${entryPayload}`, 'utf8')
     .digest('hex');
+}
+
+// ============================================================================
+// CRYPTOGRAPHIC ANTI-BOT ENGINE (SIGNED CHALLENGE + SHA-256 PROOF-OF-WORK)
+// ============================================================================
+export const BOT_POW_DIFFICULTY = 14; // 14 leading zero bits (~16,384 SHA-256 ops, ~60ms in browser)
+export const BOT_MIN_DWELL_MS = Number(process.env.CREST_MIN_FORM_DWELL_MS ?? 3000);
+export const BOT_CHALLENGE_TTL_MS = 30 * 60 * 1000; // 30 minutes
+
+export function createSignedBotChallenge() {
+  const challengeId = crypto.randomBytes(16).toString('hex');
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const issuedAt = Date.now();
+  const payload = `${challengeId}.${nonce}.${issuedAt}.${BOT_POW_DIFFICULTY}`;
+  const sig = crypto.createHmac('sha256', BOT_CHALLENGE_KEY).update(payload, 'utf8').digest('hex');
+  return {
+    token: `${payload}.${sig}`,
+    nonce,
+    difficulty: BOT_POW_DIFFICULTY,
+    minWaitMs: BOT_MIN_DWELL_MS,
+    expiresAt: issuedAt + BOT_CHALLENGE_TTL_MS
+  };
+}
+
+export function hasLeadingZeroBits(buffer, bits) {
+  let remaining = bits;
+  for (let i = 0; i < buffer.length && remaining > 0; i++) {
+    const byte = buffer[i];
+    if (remaining >= 8) {
+      if (byte !== 0) return false;
+      remaining -= 8;
+    } else {
+      const mask = 0xff << (8 - remaining);
+      if ((byte & mask) !== 0) return false;
+      remaining = 0;
+    }
+  }
+  return remaining === 0;
+}
+
+export function verifySignedBotChallenge(token, solution) {
+  if (typeof token !== 'string' || typeof solution !== 'string' || solution.length > 64) {
+    return { valid: false, code: 'BOT_CHALLENGE_REQUIRED', reason: 'Anti-bot security challenge is required.' };
+  }
+  const parts = token.split('.');
+  if (parts.length !== 5) {
+    return { valid: false, code: 'INVALID_BOT_TOKEN', reason: 'Malformed security challenge token.' };
+  }
+  const [challengeId, nonce, issuedAtStr, diffStr, sig] = parts;
+  const payload = `${challengeId}.${nonce}.${issuedAtStr}.${diffStr}`;
+  const expectedSig = crypto.createHmac('sha256', BOT_CHALLENGE_KEY).update(payload, 'utf8').digest('hex');
+
+  if (!constantTimeEqual(sig, expectedSig)) {
+    return { valid: false, code: 'INVALID_BOT_SIGNATURE', reason: 'Invalid security challenge signature.' };
+  }
+
+  const issuedAt = Number(issuedAtStr);
+  const difficulty = Number(diffStr);
+  const now = Date.now();
+
+  if (!Number.isFinite(issuedAt) || !Number.isInteger(difficulty) || difficulty < 10 || difficulty > 24) {
+    return { valid: false, code: 'INVALID_BOT_TOKEN', reason: 'Invalid security challenge parameters.' };
+  }
+  if (now - issuedAt > BOT_CHALLENGE_TTL_MS) {
+    return { valid: false, code: 'BOT_CHALLENGE_EXPIRED', reason: 'Form session expired. Please refresh and submit again.' };
+  }
+  if (now - issuedAt < BOT_MIN_DWELL_MS) {
+    return { valid: false, code: 'BOT_TOO_FAST', reason: 'Automated rapid submission rejected. Please wait a moment and try again.' };
+  }
+
+  const digest = crypto.createHash('sha256').update(`${nonce}:${solution}`, 'utf8').digest();
+  if (!hasLeadingZeroBits(digest, difficulty)) {
+    return { valid: false, code: 'INVALID_BOT_PROOF', reason: 'Anti-bot cryptographic proof-of-work verification failed.' };
+  }
+
+  return { valid: true, challengeId };
+}
+
+export function computeSubmissionFingerprint(email, textBody) {
+  const normalized = `${String(email || '').trim().toLowerCase()}|${String(textBody || '').trim().toLowerCase().replace(/\s+/g, ' ')}`;
+  return crypto.createHmac('sha256', BOT_CHALLENGE_KEY).update(normalized, 'utf8').digest('hex');
 }
 
 /**

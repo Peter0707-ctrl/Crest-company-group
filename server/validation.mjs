@@ -150,11 +150,20 @@ export const NEWS_CATEGORIES = [
   'Industry Insight'
 ];
 
+function rejectSpamLinks(text, fieldName) {
+  const urls = String(text || '').match(/https?:\/\/|www\./gi) || [];
+  if (urls.length > 2) {
+    throw new ValidationError(`${fieldName} contains too many external links and was rejected as potential spam.`);
+  }
+}
+
 export function validateInquiryPayload(body) {
   // Honeypot anti-bot field check
   if (body.website_hp && String(body.website_hp).trim().length > 0) {
     throw new ValidationError('Automated submission rejected.');
   }
+  const message = requireText(body.message, 'Inquiry Details', 5, 2500);
+  rejectSpamLinks(message, 'Inquiry Details');
   return {
     fullName: requireText(body.fullName, 'Full Name', 2, 120),
     organization: cleanText(body.organization || 'Private Client', 160) || 'Private Client',
@@ -163,7 +172,7 @@ export function validateInquiryPayload(body) {
     division: requireText(body.division, 'Division', 2, 120),
     serviceOrProduct: cleanText(body.serviceOrProduct || 'General Corporate Consultation', 180) || 'General Corporate Consultation',
     budgetRange: cleanText(body.budgetRange || 'To Be Determined', 80) || 'To Be Determined',
-    message: requireText(body.message, 'Inquiry Details', 5, 2500)
+    message
   };
 }
 
@@ -171,6 +180,8 @@ export function validatePartnershipPayload(body) {
   if (body.website_hp && String(body.website_hp).trim().length > 0) {
     throw new ValidationError('Automated submission rejected.');
   }
+  const proposalSummary = requireText(body.proposalSummary, 'Proposal Summary', 10, 3000);
+  rejectSpamLinks(proposalSummary, 'Proposal Summary');
   return {
     organizationName: requireText(body.organizationName, 'Organization Name', 2, 160),
     contactPerson: requireText(body.contactPerson, 'Contact Person', 2, 120),
@@ -179,7 +190,7 @@ export function validatePartnershipPayload(body) {
     partnershipType: validateEnum(body.partnershipType, PARTNERSHIP_TYPES, 'Partnership Model'),
     targetDivision: requireText(body.targetDivision, 'Target Division', 2, 120),
     investmentCapacity: cleanText(body.investmentCapacity || 'Commercial Alliance', 100),
-    proposalSummary: requireText(body.proposalSummary, 'Proposal Summary', 10, 3000)
+    proposalSummary
   };
 }
 
@@ -187,6 +198,8 @@ export function validateApplicationPayload(body) {
   if (body.website_hp && String(body.website_hp).trim().length > 0) {
     throw new ValidationError('Automated submission rejected.');
   }
+  const coverNote = requireText(body.coverNote, 'Cover Note', 10, 3000);
+  rejectSpamLinks(coverNote, 'Cover Note');
   return {
     jobId: requireText(body.jobId, 'Job ID', 1, 60),
     jobTitle: requireText(body.jobTitle, 'Job Title', 2, 180),
@@ -195,6 +208,6 @@ export function validateApplicationPayload(body) {
     phone: validatePhone(body.phone),
     portfolioOrLinkedin: validateOptionalUrl(body.portfolioOrLinkedin, 300),
     experienceYears: cleanText(body.experienceYears || 'Not Specified', 60),
-    coverNote: requireText(body.coverNote, 'Cover Note', 10, 3000)
+    coverNote
   };
 }

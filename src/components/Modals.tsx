@@ -29,6 +29,7 @@ import {
   sanitizeSafeUrl
 } from '../utils/sanitizer';
 import { isHttpsTransport } from '../utils/cryptoSecurity';
+import { prepareFormSecurityChallenge } from '../utils/apiClient';
 
 interface ProductModalProps {
   product: ProductItem | null;
@@ -250,6 +251,7 @@ export const QuoteInquiryModal: React.FC<QuoteModalProps> = ({
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
+    if (isOpen) prepareFormSecurityChallenge().catch(() => {});
     if (defaultDivision) setDivision(defaultDivision);
     if (defaultService) setServiceOrProduct(defaultService);
   }, [defaultDivision, defaultService, isOpen]);
@@ -535,6 +537,10 @@ export const CareerApplicationModal: React.FC<CareerModalProps> = ({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (job) prepareFormSecurityChallenge().catch(() => {});
+  }, [job]);
 
   if (!job) return null;
 

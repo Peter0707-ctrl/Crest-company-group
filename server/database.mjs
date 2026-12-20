@@ -137,6 +137,16 @@ db.exec(`
     value_json TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS used_bot_challenges (
+    challenge_id TEXT PRIMARY KEY,
+    used_at INTEGER NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS recent_submissions (
+    fingerprint TEXT PRIMARY KEY,
+    created_at INTEGER NOT NULL
+  );
 `);
 
 // Safe forward migration if upgrading an existing v1 SQLite database
@@ -299,6 +309,31 @@ export function recordRateLimitAttempt(bucketKey, maxAttempts, windowMs, lockout
 
 export function resetRateLimit(bucketKey) {
   db.prepare('DELETE FROM rate_limits WHERE bucket_key = ?').run(bucketKey);
+}
+
+/**
+ * Atomically consumes a single-use anti-bot challenge ID (prevents token replay).
+ */
+export function consumeBotChallengeOnce(challengeId) {
+  const now = Date.now();
+  // Prune consumed challenges older than 1 hour
+  db.prepare('DELETE FROM used_bot_challenges WHERE used_at < ?').run(now - 60 * 60 * 1000);
+  const info = db
+    .prepare('INSERT OR IGNORE INTO used_bot_challenges (challenge_id, used_at) VALUES (?, ?)')
+    .run(challengeId, now);
+  return info.changes === 1;
+}
+
+/**
+ * Blocks identical duplicate bookings/spam submissions within a 1-hour window.
+ */
+export function claimSubmissionFingerprint(fingerprint, ttlMs = 60 * 60 * 1000) {
+  const now = Date.now();
+  db.prepare('DELETE FROM recent_submissions WHERE created_at < ?').run(now - ttlMs);
+  const info = db
+    .prepare('INSERT OR IGNORE INTO recent_submissions (fingerprint, created_at) VALUES (?, ?)')
+    .run(fingerprint, now);
+  return info.changes === 1;
 }
 
 // ============================================================================

@@ -183,6 +183,115 @@ async function apiRequest<T>(
 }
 
 // ============================================================================
+// CRYPTOGRAPHIC ANTI-BOT CHALLENGE + INVISIBLE WEBCRYPTO SHA-256 POW SOLVER
+// ============================================================================
+interface BotChallengeState {
+  token: string;
+  nonce: string;
+  difficulty: number;
+  minWaitMs: number;
+  fetchedAt: number;
+  expiresAt: number;
+}
+
+let activeBotChallenge: BotChallengeState | null = null;
+let challengePromise: Promise<BotChallengeState> | null = null;
+const powEncoder = new TextEncoder();
+
+function hasLeadingZeroBits(bytes: Uint8Array, bits: number): boolean {
+  let remaining = bits;
+  for (let i = 0; i < bytes.length && remaining > 0; i++) {
+    const b = bytes[i];
+    if (remaining >= 8) {
+      if (b !== 0) return false;
+      remaining -= 8;
+    } else {
+      const mask = 0xff << (8 - remaining);
+      if ((b & mask) !== 0) return false;
+      remaining = 0;
+    }
+  }
+  return remaining === 0;
+}
+
+async function solvePowChallenge(nonce: string, difficulty: number): Promise<string> {
+  const BATCH_SIZE = 128;
+  for (let base = 0; base < 2_000_000; base += BATCH_SIZE) {
+    const candidates: string[] = [];
+    const promises: Promise<ArrayBuffer>[] = [];
+    for (let offset = 0; offset < BATCH_SIZE; offset++) {
+      const sol = (base + offset).toString(36);
+      candidates.push(sol);
+      promises.push(window.crypto.subtle.digest('SHA-256', powEncoder.encode(`${nonce}:${sol}`)));
+    }
+    const digests = await Promise.all(promises);
+    for (let i = 0; i < digests.length; i++) {
+      if (hasLeadingZeroBits(new Uint8Array(digests[i]), difficulty)) {
+        return candidates[i];
+      }
+    }
+  }
+  throw new ApiError('Unable to compute security proof-of-work.', 500);
+}
+
+/**
+ * Pre-fetches a fresh HMAC-signed server challenge when a visitor opens a form
+ * so the minimum human dwell clock starts naturally while they fill the fields.
+ */
+export async function prepareFormSecurityChallenge(forceRefresh = false): Promise<BotChallengeState> {
+  const now = Date.now();
+  if (
+    !forceRefresh &&
+    activeBotChallenge &&
+    now < activeBotChallenge.expiresAt - 60_000
+  ) {
+    return activeBotChallenge;
+  }
+  if (!forceRefresh && challengePromise) {
+    return challengePromise;
+  }
+  challengePromise = apiRequest<{
+    token: string;
+    nonce: string;
+    difficulty: number;
+    minWaitMs: number;
+    expiresAt: number;
+  }>('/api/public/challenge')
+    .then((res) => {
+      activeBotChallenge = {
+        ...res,
+        fetchedAt: Date.now()
+      };
+      return activeBotChallenge;
+    })
+    .finally(() => {
+      challengePromise = null;
+    });
+  return challengePromise;
+}
+
+async function acquireAntiBotProof(): Promise<{ botToken: string; botProof: string }> {
+  const challenge = await prepareFormSecurityChallenge();
+  // Consume locally immediately so every submission uses a unique single-use token
+  activeBotChallenge = null;
+
+  // Compute 14-bit SHA-256 Proof-of-Work invisibly in parallel WebCrypto batches
+  const proofPromise = solvePowChallenge(challenge.nonce, challenge.difficulty);
+
+  // Respect server-signed minimum human dwell window cleanly
+  const elapsed = Date.now() - challenge.fetchedAt;
+  const remainingWait = Math.max(0, challenge.minWaitMs + 150 - elapsed);
+  const [botProof] = await Promise.all([
+    proofPromise,
+    remainingWait > 0 ? new Promise((r) => setTimeout(r, remainingWait)) : Promise.resolve()
+  ]);
+
+  // Pre-warm next challenge in background for any follow-up booking
+  prepareFormSecurityChallenge(true).catch(() => {});
+  return { botToken: challenge.token, botProof };
+}
+
+// ============================================================================
 // PUBLIC ENDPOINTS
 // ============================================================================
 export async function fetchPublicCatalog(): Promise<CmsAdditions> {
@@ -193,19 +302,22 @@ export async function fetchPublicCatalog(): Promise<CmsAdditions> {
 export async function submitPublicInquiry(
   payload: Omit<CustomerInquiry, 'id' | 'createdAt' | 'status'> & { website_hp?: string }
 ): Promise<{ ok: boolean; id: string; createdAt: string }> {
-  return apiRequest('/api/public/inquiries', { method: 'POST', body: payload });
+  const proof = await acquireAntiBotProof();
+  return apiRequest('/api/public/inquiries', { method: 'POST', body: { ...payload, ...proof } });
 }
 
 export async function submitPublicPartnership(
   payload: Omit<PartnershipRequest, 'id' | 'createdAt' | 'status'> & { website_hp?: string }
 ): Promise<{ ok: boolean; id: string; createdAt: string }> {
-  return apiRequest('/api/public/partnerships', { method: 'POST', body: payload });
+  const proof = await acquireAntiBotProof();
+  return apiRequest('/api/public/partnerships', { method: 'POST', body: { ...payload, ...proof } });
 }
 
 export async function submitPublicApplication(
   payload: Omit<CareerApplication, 'id' | 'createdAt' | 'status'> & { website_hp?: string }
 ): Promise<{ ok: boolean; id: string; createdAt: string }> {
-  return apiRequest('/api/public/applications', { method: 'POST', body: payload });
+  const proof = await acquireAntiBotProof();
+  return apiRequest('/api/public/applications', { method: 'POST', body: { ...payload, ...proof } });
 }
 
 // ============================================================================

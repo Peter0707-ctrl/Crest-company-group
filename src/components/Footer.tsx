@@ -149,7 +149,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Sub-Footer Row: Copyright & Social Links (Exact Image 2 Divider Row) */}
           <div className="pt-8 pb-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
             <div className="text-neutral-400 flex items-center gap-3 flex-wrap">
-              <span>© CREST GROUP — 2026. All rights reserved.</span>
+              <span>© CREST GROUP — 2026–2027. All rights reserved.</span>
               <button
                 onClick={() => navTo('admin')}
                 className="text-neutral-600 hover:text-[#C5A880] transition text-[10px] tracking-wider uppercase font-mono cursor-pointer"

@@ -23,7 +23,7 @@ export const PRODUCTION_CSP = [
  */
 export function isRequestHttps(req) {
   if (req.socket?.encrypted) return true;
-  if (process.env.TRUST_PROXY === 'true') {
+  if (process.env.TRUST_PROXY === 'true' || Boolean(process.env.RAILWAY_ENVIRONMENT)) {
     const forwarded = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
     return forwarded === 'https';
   }

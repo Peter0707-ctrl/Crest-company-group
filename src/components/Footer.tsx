@@ -102,10 +102,10 @@ export const Footer: React.FC<FooterProps> = ({
                 ))}
                 <li>
                   <button
-                    onClick={() => onOpenQuoteModal()}
+                    onClick={() => onOpenQuoteModal('CREST TECHNOLOGIES')}
                     className="text-[#C5A880] hover:text-white transition cursor-pointer text-left block pt-1"
                   >
-                    Request a Quotation →
+                    Book IT / Activity →
                   </button>
                 </li>
               </ul>
@@ -128,9 +128,9 @@ export const Footer: React.FC<FooterProps> = ({
                   <span className="text-neutral-500 uppercase tracking-widest font-semibold">Closed</span>
                 </div>
                 <div className="flex items-center justify-between border-b border-neutral-900 pb-2 pt-1">
-                  <span className="text-white uppercase tracking-[0.16em] font-medium">Hotline & Call</span>
+                  <span className="text-white uppercase tracking-[0.16em] font-medium">Support &amp; IT Desk</span>
                   <a href="tel:+255779304500" className="text-[#C5A880] hover:text-white font-mono tracking-wider transition">
-                    +255 779 304 500
+                    0779 304 500 (+255)
                   </a>
                 </div>
                 <div className="flex items-center justify-between border-b border-neutral-900 pb-2">

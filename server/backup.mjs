@@ -18,7 +18,9 @@ import { DATA_DIR, encryptBackupBinary, decryptBackupBinary } from './crypto.mjs
 import { db } from './database.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const BACKUPS_DIR = path.resolve(__dirname, 'backups');
+export const BACKUPS_DIR = process.env.CREST_DATA_DIR
+  ? path.join(DATA_DIR, 'backups')
+  : path.resolve(__dirname, 'backups');
 const DB_PATH = path.join(DATA_DIR, 'crest_secure.db');
 
 function ensureBackupsDir() {

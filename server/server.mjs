@@ -15,6 +15,7 @@ import http from 'node:http';
 import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 import { constantTimeEqual, validatePasswordPolicy } from './crypto.mjs';
@@ -36,6 +37,7 @@ import {
   ValidationError
 } from './validation.mjs';
 import {
+  db,
   bootstrapDatabase,
   authenticateAdminAsync,
   verifyUserTotp,
@@ -69,15 +71,24 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
 
-const HOST = process.env.HOST || '127.0.0.1';
+const IS_RAILWAY = Boolean(process.env.RAILWAY_ENVIRONMENT);
+const HOST =
+  process.env.HOST ||
+  (IS_RAILWAY || process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
 const PORT = Number(process.env.PORT || 4000);
-const SERVE_STATIC = process.env.SERVE_STATIC === 'true';
+const SERVE_STATIC =
+  process.env.SERVE_STATIC === 'true' || process.env.NODE_ENV === 'production' || IS_RAILWAY;
 const SESSION_COOKIE_NAME = 'crest_sid';
 const MAX_BODY_BYTES = 32 * 1024;
 
 const ALLOWED_HOSTS = new Set(
-  (process.env.ALLOWED_HOSTS || '127.0.0.1:4000,localhost:4000,127.0.0.1:5173,localhost:5173')
-    .split(',')
+  [
+    ...(process.env.ALLOWED_HOSTS ||
+      '127.0.0.1:4000,localhost:4000,127.0.0.1:5173,localhost:5173'
+    ).split(','),
+    process.env.RAILWAY_PUBLIC_DOMAIN || '',
+    process.env.RAILWAY_PRIVATE_DOMAIN || ''
+  ]
     .map((h) => h.trim().toLowerCase())
     .filter(Boolean)
 );
@@ -108,7 +119,7 @@ const MIME_TYPES = {
 bootstrapDatabase();
 
 function getClientIp(req) {
-  if (process.env.TRUST_PROXY === 'true' && req.headers['x-forwarded-for']) {
+  if ((process.env.TRUST_PROXY === 'true' || IS_RAILWAY) && req.headers['x-forwarded-for']) {
     return String(req.headers['x-forwarded-for']).split(',')[0].trim();
   }
   return req.socket?.remoteAddress || 'unknown';
@@ -201,6 +212,20 @@ function readJsonBody(req) {
   });
 }
 
+function isHostAllowed(hostValue) {
+  const h = String(hostValue || '').toLowerCase();
+  if (!h) return false;
+  if (ALLOWED_HOSTS.has(h)) return true;
+  // Allow IDE Dev Tunnels (*.devtunnels.ms) strictly in non-production dev mode
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    /^[a-z0-9-]+\.[a-z0-9-]+\.devtunnels\.ms(?::\d+)?$/.test(h)
+  ) {
+    return true;
+  }
+  return false;
+}
+
 /**
  * Defense-in-Depth Same-Origin Verification:
  * 1. Fetch Metadata (Sec-Fetch-Site) rejects cross-site browser requests outright.
@@ -214,7 +239,7 @@ function verifySameOrigin(req) {
   }
 
   const host = String(req.headers.host || '').toLowerCase();
-  if (host && !ALLOWED_HOSTS.has(host)) {
+  if (host && !isHostAllowed(host)) {
     return false;
   }
 
@@ -222,7 +247,7 @@ function verifySameOrigin(req) {
   if (origin) {
     try {
       const originHost = new URL(origin).host.toLowerCase();
-      return ALLOWED_HOSTS.has(originHost);
+      return isHostAllowed(originHost);
     } catch {
       return false;
     }
@@ -232,7 +257,7 @@ function verifySameOrigin(req) {
   if (referer) {
     try {
       const refHost = new URL(referer).host.toLowerCase();
-      return ALLOWED_HOSTS.has(refHost);
+      return isHostAllowed(refHost);
     } catch {
       return false;
     }
@@ -309,8 +334,27 @@ function serveStaticFile(req, res, rawPathname) {
   }
 
   const ext = path.extname(targetFile).toLowerCase();
+  const mimeType = MIME_TYPES[ext] || 'application/octet-stream';
   applySecurityHeaders(req, res, { isApi: false });
-  res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+
+  // Cache hashed assets & self-hosted fonts aggressively; never stale-cache index.html
+  if (safePath.startsWith('/assets/') || safePath.startsWith('/fonts/')) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  } else {
+    res.setHeader('Cache-Control', 'no-cache');
+  }
+
+  const compressible = new Set(['.html', '.js', '.css', '.json', '.svg']);
+  const acceptEnc = String(req.headers['accept-encoding'] || '');
+  if (compressible.has(ext) && acceptEnc.includes('gzip')) {
+    res.setHeader('Content-Encoding', 'gzip');
+    res.setHeader('Vary', 'Accept-Encoding');
+    res.writeHead(200, { 'Content-Type': mimeType });
+    fs.createReadStream(targetFile).pipe(zlib.createGzip({ level: 6 })).pipe(res);
+    return;
+  }
+
+  res.writeHead(200, { 'Content-Type': mimeType });
   fs.createReadStream(targetFile).pipe(res);
 }
 
@@ -934,3 +978,21 @@ server.listen(PORT, HOST, () => {
     `[CREST SECURITY API v3] Listening on ${protoLabel}://${HOST}:${PORT} (Async Argon2id + RFC6238 TOTP + AES-256-GCM + Encrypted Backups)`
   );
 });
+
+// Graceful shutdown for zero-loss SQLite WAL checkpointing on Railway redeploys
+function shutdownGracefully(signal) {
+  console.log(`[CREST SECURITY API] Received ${signal}. Checkpointing encrypted SQLite WAL...`);
+  server.close(() => {
+    try {
+      db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+      db.close();
+    } catch {
+      // Best-effort checkpoint
+    }
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(0), 5000).unref();
+}
+
+process.on('SIGTERM', () => shutdownGracefully('SIGTERM'));
+process.on('SIGINT', () => shutdownGracefully('SIGINT'));

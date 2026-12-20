@@ -15,7 +15,7 @@ function devSecurityHeadersPlugin(): Plugin {
         // Note: Production HTTP CSP without 'unsafe-inline' scripts is enforced by server/securityHeaders.mjs & deploy/*
         res.setHeader(
           'Content-Security-Policy',
-          "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self' ws://localhost:5173 ws://127.0.0.1:5173; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
+          "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self' ws://localhost:5173 ws://127.0.0.1:5173 wss://*.devtunnels.ms; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
         );
         next();
       });
@@ -28,6 +28,7 @@ export default defineConfig({
   server: {
     port: 5173,
     host: '127.0.0.1',
+    allowedHosts: ['.devtunnels.ms'],
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:4000',

@@ -147,9 +147,20 @@ export const BusinessesView: React.FC<BusinessesViewProps> = ({
                 onClick={() => onOpenQuoteModal(activeDiv.name)}
                 className="px-6 py-3 rounded-lg bg-[#222826] hover:bg-[#353E3B] text-white text-xs uppercase tracking-[0.2em] font-medium flex items-center gap-2 cursor-pointer"
               >
-                <span>Inquire with {activeDiv.shortName}</span>
+                <span>
+                  {activeDiv.id === 'crest-technologies'
+                    ? 'Book IT Activity / Consultation'
+                    : `Book ${activeDiv.shortName} Activity`}
+                </span>
                 <ArrowUpRight className="w-4 h-4" />
               </button>
+              <a
+                href="tel:+255779304500"
+                className="px-5 py-3 rounded-lg bg-[#8B5E4B] hover:bg-[#774E3D] text-white text-xs uppercase tracking-[0.18em] font-medium inline-flex items-center gap-2 transition"
+              >
+                <PhoneCall className="w-3.5 h-3.5" />
+                <span>Support: 0779 304 500</span>
+              </a>
               <button
                 onClick={onNavigatePartnerships}
                 className="px-5 py-3 rounded-lg bg-[#FAF8F5] hover:bg-[#F5F0E6] text-[#222826] border border-[#D8CBB8] text-xs uppercase tracking-[0.2em] font-medium cursor-pointer"
@@ -204,14 +215,16 @@ export const BusinessesView: React.FC<BusinessesViewProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F4EFE6] pb-4">
             <div>
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#856B49] font-light">
-                OFFICIAL ACTIVITIES & SERVICES CATALOGUE
+                {activeDiv.id === 'crest-technologies'
+                  ? 'IT ACTIVITIES & DIGITAL SERVICES — INSTANT BOOKING'
+                  : 'OFFICIAL ACTIVITIES & SERVICES CATALOGUE'}
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#222826] mt-1">
                 {activeDiv.name} Capabilities ({activeDiv.activities.length})
               </h3>
             </div>
-            <span className="text-xs text-[#68746F] font-light">
-              Click any service to request a tailored quotation
+            <span className="text-xs text-[#856B49] font-medium">
+              Select any activity below to book immediately • Support: 0779 304 500
             </span>
           </div>
 
@@ -220,13 +233,18 @@ export const BusinessesView: React.FC<BusinessesViewProps> = ({
               <button
                 key={i}
                 onClick={() => onOpenQuoteModal(activeDiv.name, activity)}
-                className="p-4 rounded-xl bg-[#FAF8F5] hover:bg-[#F5F0E6] text-[#222826] border border-[#EFEAE1] hover:border-[#C5A880] transition text-left flex items-start justify-between gap-3 group cursor-pointer"
+                className="p-4 rounded-xl bg-[#FAF8F5] hover:bg-[#F5F0E6] text-[#222826] border border-[#EFEAE1] hover:border-[#C5A880] transition text-left flex flex-col justify-between gap-3 group cursor-pointer"
               >
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-[#C5A880] shrink-0 mt-0.5" />
-                  <span className="text-xs sm:text-sm font-light">{activity}</span>
+                  <span className="text-xs sm:text-sm font-medium leading-snug">{activity}</span>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#856B49] opacity-50 group-hover:opacity-100 shrink-0" />
+                <div className="flex items-center justify-between pt-2 border-t border-[#EFEAE1]/80 w-full">
+                  <span className="text-[10px] uppercase tracking-[0.18em] text-[#8B5E4B] font-semibold">
+                    {activeDiv.id === 'crest-technologies' ? 'Book IT Activity' : 'Book Activity'}
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-[#856B49] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition shrink-0" />
+                </div>
               </button>
             ))}
           </div>
@@ -1314,23 +1332,35 @@ export const ContactView: React.FC<ContactViewProps> = ({
   defaultService,
   onSubmitInquiry
 }) => {
+  const resolveDivisionName = (name?: string) => {
+    if (!name) return divisions[0]?.name || 'CREST TECHNOLOGIES';
+    const match = divisions.find((d) => d.name.toLowerCase() === name.toLowerCase());
+    return match ? match.name : divisions[0]?.name || 'CREST TECHNOLOGIES';
+  };
+
   const [fullName, setFullName] = useState('');
   const [organization, setOrganization] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [division, setDivision] = useState(defaultDivision || 'CREST Technologies');
+  const [division, setDivision] = useState(() => resolveDivisionName(defaultDivision));
   const [serviceOrProduct, setServiceOrProduct] = useState(defaultService || '');
-  const [budgetRange, setBudgetRange] = useState('$2,500 – $10,000');
+  const [preferredDate, setPreferredDate] = useState('');
+  const [preferredSlot, setPreferredSlot] = useState('Morning (08:00 – 12:00 EAT) • Phone / Video Call');
+  const [budgetRange, setBudgetRange] = useState('$1,000 – $5,000');
   const [message, setMessage] = useState('');
   const [websiteHp, setWebsiteHp] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
 
+  const selectedDivisionObj =
+    divisions.find((d) => d.name.toLowerCase() === division.toLowerCase()) || divisions[0];
+  const divisionActivities = selectedDivisionObj?.activities || [];
+
   useEffect(() => {
-    if (defaultDivision) setDivision(defaultDivision);
+    if (defaultDivision) setDivision(resolveDivisionName(defaultDivision));
     if (defaultService) setServiceOrProduct(defaultService);
-  }, [defaultDivision, defaultService]);
+  }, [defaultDivision, defaultService, divisions]);
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1338,10 +1368,13 @@ export const ContactView: React.FC<ContactViewProps> = ({
     try {
       const cleanEmail = validateAndSanitizeEmail(email);
       const cleanPhone = validateAndSanitizePhone(phone);
-      const cleanMessage = sanitizeText(message, 2500);
+      const cleanMessage = sanitizeText(message, 2200);
       if (cleanMessage.length < 5) {
-        throw new Error('Please provide at least 5 characters describing your inquiry.');
+        throw new Error('Please provide at least 5 characters describing your booking or requirements.');
       }
+      const scheduleNote = preferredDate
+        ? `[Booked Schedule: ${preferredDate} | ${preferredSlot}]\n`
+        : `[Preferred Slot: ${preferredSlot}]\n`;
       setSubmitting(true);
       await onSubmitInquiry({
         fullName: sanitizeText(fullName, 120),
@@ -1349,21 +1382,24 @@ export const ContactView: React.FC<ContactViewProps> = ({
         email: cleanEmail,
         phone: cleanPhone,
         division,
-        serviceOrProduct: sanitizeText(serviceOrProduct, 180) || 'Department Inquiry & Consultation',
+        serviceOrProduct:
+          sanitizeText(serviceOrProduct, 180) ||
+          divisionActivities[0] ||
+          'IT & Corporate Activity Booking',
         budgetRange,
-        message: cleanMessage,
+        message: `${scheduleNote}${cleanMessage}`.slice(0, 2500),
         website_hp: websiteHp
       });
       setSent(true);
     } catch (err: any) {
-      setFormError(err?.message || 'Unable to submit inquiry. Please verify your inputs.');
+      setFormError(err?.message || 'Unable to submit booking. Please verify your inputs.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const whatsappUrl = `https://wa.me/255779304500?text=${encodeURIComponent(
-    `Hello CREST GROUP,\nName: ${fullName || 'Client'}\nOrganization: ${organization || 'N/A'}\nDivision: ${division}\nService/Product: ${serviceOrProduct || 'Inquiry'}\nDetails: ${message}`
+    `Hello CREST GROUP Support (0779 304 500),\nActivity Booking Request:\nName: ${fullName || 'Client'}\nOrganization: ${organization || 'N/A'}\nDivision: ${division}\nActivity / Service: ${serviceOrProduct || divisionActivities[0] || 'IT Consultation'}\nPreferred Date: ${preferredDate || 'Earliest Available'}\nSession: ${preferredSlot}\nDetails: ${message}`
   )}`;
 
   return (
@@ -1372,13 +1408,17 @@ export const ContactView: React.FC<ContactViewProps> = ({
       <section className="bg-white pt-32 pb-16 border-b border-[#EAE3D5]">
         <div className="max-w-4xl mx-auto px-6 md:px-12 text-center space-y-4">
           <span className="text-xs uppercase tracking-[0.28em] text-[#856B49] font-light block">
-            CENTRAL DIGITAL GATEWAY • BOOK AN INTRODUCTION
+            CENTRAL DIGITAL GATEWAY • BOOK AN ACTIVITY OR IT SERVICE
           </span>
           <h1 className="font-serif text-4xl sm:text-6xl font-normal text-[#222826] tracking-tight">
-            Request a Quotation.
+            Book an Activity &amp; IT Desk.
           </h1>
           <p className="text-sm sm:text-base text-[#525D58] font-light max-w-2xl mx-auto leading-relaxed">
-            Direct routing to our specialized division leadership and executive desk. Tell us about your project requirements or corporate partnership goals.
+            Schedule IT engineering, software development, AI automation, POS/ERP deployment, or any CREST GROUP division activity directly with our team. Direct Support Hotline:{' '}
+            <a href="tel:+255779304500" className="font-semibold text-[#8B5E4B] hover:underline">
+              0779 304 500 (+255 779 304 500)
+            </a>
+            .
           </p>
         </div>
       </section>
@@ -1389,10 +1429,10 @@ export const ContactView: React.FC<ContactViewProps> = ({
           <div className="bg-white rounded-3xl p-8 border border-[#EAE3D5] shadow-xs space-y-6">
             <div>
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#856B49]">
-                OFFICIAL COMMUNICATION CHANNELS
+                OFFICIAL SUPPORT &amp; BOOKING CHANNELS
               </span>
               <h3 className="font-serif text-2xl font-semibold text-[#222826] mt-1">
-                Corporate Headquarters
+                Corporate &amp; IT Support Desk
               </h3>
             </div>
 
@@ -1410,10 +1450,10 @@ export const ContactView: React.FC<ContactViewProps> = ({
               <div className="flex items-start gap-3.5">
                 <PhoneCall className="w-5 h-5 text-[#856B49] shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-medium text-[#222826]">Direct Hotline & Concierge</div>
+                  <div className="font-medium text-[#222826]">Support &amp; IT Booking Hotline</div>
                   <div className="text-xs text-[#525D58] mt-0.5">
-                    <a href="tel:+255779304500" className="hover:text-[#856B49] font-medium transition">
-                      +255 779 304 500
+                    <a href="tel:+255779304500" className="hover:text-[#856B49] font-semibold text-[#222826] transition">
+                      0779 304 500 / +255 779 304 500
                     </a>{' '}
                     (Mon–Sat, 08:00 – 19:00 EAT)
                   </div>
@@ -1434,42 +1474,89 @@ export const ContactView: React.FC<ContactViewProps> = ({
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#F4EFE6]">
+            <div className="pt-2 border-t border-[#F4EFE6] space-y-2.5">
               <a
-                href="https://wa.me/255779304500?text=Hello%20CREST%20GROUP%2C%20I%20would%20like%20to%20speak%20with%20your%20corporate%20team."
+                href="tel:+255779304500"
+                className="w-full py-3.5 px-6 rounded-full bg-[#8B5E4B] hover:bg-[#774E3D] text-white text-xs uppercase tracking-[0.2em] font-medium flex items-center justify-center gap-2 transition"
+              >
+                <PhoneCall className="w-4 h-4" />
+                <span>Call Support Now: 0779 304 500</span>
+              </a>
+              <a
+                href="https://wa.me/255779304500?text=Hello%20CREST%20GROUP%20Support%2C%20I%20would%20like%20to%20book%20an%20IT%20service%20or%20corporate%20activity."
                 target="_blank"
                 rel="noreferrer"
-                className="w-full py-4 px-6 rounded-full bg-[#1A1A19] hover:bg-[#333330] text-white text-xs uppercase tracking-[0.2em] font-medium flex items-center justify-center gap-2 transition"
+                className="w-full py-3.5 px-6 rounded-full bg-[#1A1A19] hover:bg-[#333330] text-white text-xs uppercase tracking-[0.2em] font-medium flex items-center justify-center gap-2 transition"
               >
                 <MessageSquare className="w-4 h-4 text-[#C5A880]" />
-                <span>Chat Instantly via WhatsApp</span>
+                <span>WhatsApp Support (0779 304 500)</span>
               </a>
+            </div>
+          </div>
+
+          {/* Quick IT Activity Shortcuts */}
+          <div className="bg-white rounded-3xl p-6 border border-[#EAE3D5] space-y-3">
+            <span className="text-[10px] uppercase tracking-[0.22em] text-[#856B49] font-semibold block">
+              QUICK-BOOK IT ACTIVITIES (CREST TECHNOLOGIES)
+            </span>
+            <p className="text-xs text-[#525D58] font-light">
+              Tap any popular IT service below to auto-fill the booking form instantly:
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {[
+                'Website design and development',
+                'Mobile application development (Android and iOS)',
+                'Custom software engineering',
+                'Artificial Intelligence (AI) engineering and solutions',
+                'Point of Sale (POS) systems',
+                'Enterprise Resource Planning (ERP)',
+                'School and educational management systems',
+                'IT support and consultancy',
+                'Domain registration and web hosting'
+              ].map((itAct) => (
+                <button
+                  key={itAct}
+                  type="button"
+                  onClick={() => {
+                    setDivision(resolveDivisionName('CREST TECHNOLOGIES'));
+                    setServiceOrProduct(itAct);
+                    setSent(false);
+                  }}
+                  className={`px-3 py-1.5 rounded-full text-[11px] border transition cursor-pointer ${
+                    serviceOrProduct === itAct
+                      ? 'bg-[#222826] text-white border-[#222826]'
+                      : 'bg-[#FAF8F5] text-[#222826] border-[#E8DFD1] hover:border-[#8B5E4B]'
+                  }`}
+                >
+                  {itAct}
+                </button>
+              ))}
             </div>
           </div>
 
           {/* SLA Assurance Card */}
           <div className="p-6 rounded-3xl bg-[#F5F0E6] border border-[#D8CBB8] space-y-2">
             <span className="text-[10px] uppercase tracking-[0.22em] text-[#856B49] font-medium block">
-              EXECUTIVE RESPONSE GUARANTEE
+              ENCRYPTED BOOKING &amp; EXECUTIVE SLA
             </span>
             <p className="text-xs text-[#525D58] font-light leading-relaxed">
-              Every inquiry is reviewed directly by the respective business division leadership. Expect an official project consultation response within 24 business hours.
+              Every activity booking is encrypted at rest (AES-256-GCM) and routed directly to the respective division director. Expect confirmation within 24 hours, or call 0779 304 500 for urgent IT support.
             </p>
           </div>
         </div>
 
-        {/* Right Side: Full Dedicated Page Form (Not a popup modal!) */}
+        {/* Right Side: Full Dedicated Page Booking Form */}
         <div className="lg:col-span-7">
           <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#EAE3D5] shadow-xs">
             <div className="mb-8">
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#856B49] block">
-                OFFICIAL INQUIRY FORM
+                OFFICIAL ACTIVITY BOOKING &amp; QUOTATION FORM
               </span>
               <h3 className="font-serif text-3xl font-normal text-[#222826] mt-1">
-                Tell us about your requirements
+                Book an IT or Corporate Activity
               </h3>
               <p className="text-xs text-[#525D58] font-light mt-1">
-                Fill in the details below to receive a formal corporate proposal or quotation.
+                Choose your division, select the exact activity you want to book, and pick a preferred consultation date.
               </p>
             </div>
 
@@ -1479,10 +1566,12 @@ export const ContactView: React.FC<ContactViewProps> = ({
                   <CheckCircle2 className="w-8 h-8 text-[#856B49]" />
                 </div>
                 <h4 className="font-serif text-3xl font-semibold text-[#222826]">
-                  Inquiry Transmitted Successfully
+                  Activity Booking Confirmed
                 </h4>
                 <p className="text-sm text-[#525D58] font-light max-w-md mx-auto leading-relaxed">
-                  Thank you, <strong>{fullName}</strong>. Your inquiry for <strong>{division}</strong> has been received by our executive desk.
+                  Thank you, <strong>{fullName}</strong>. Your booking for{' '}
+                  <strong>{serviceOrProduct || division}</strong> ({division}) has been encrypted and logged securely. Our team will reach out or you can fast-track via Support{' '}
+                  <strong>0779 304 500</strong>.
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
                   <a
@@ -1492,13 +1581,13 @@ export const ContactView: React.FC<ContactViewProps> = ({
                     className="px-6 py-3.5 rounded-full bg-[#1A1A19] text-white text-xs uppercase tracking-[0.2em] font-medium flex items-center gap-2"
                   >
                     <MessageSquare className="w-4 h-4 text-[#C5A880]" />
-                    <span>Send Copy via WhatsApp</span>
+                    <span>Send Booking via WhatsApp</span>
                   </a>
                   <button
                     onClick={() => setSent(false)}
                     className="px-6 py-3.5 rounded-full bg-white text-[#222826] border border-[#D8CBB8] text-xs uppercase tracking-[0.2em] font-medium cursor-pointer"
                   >
-                    Submit Another Inquiry
+                    Book Another Activity
                   </button>
                 </div>
               </div>
@@ -1555,7 +1644,7 @@ export const ContactView: React.FC<ContactViewProps> = ({
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+255 7XX XXX XXX"
+                      placeholder="e.g. 0779 304 500 or +255 7XX XXX XXX"
                       className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E8DFD1] text-sm focus:outline-none focus:border-[#C5A880] focus:bg-white transition"
                     />
                   </div>
@@ -1568,7 +1657,10 @@ export const ContactView: React.FC<ContactViewProps> = ({
                     </label>
                     <select
                       value={division}
-                      onChange={(e) => setDivision(e.target.value)}
+                      onChange={(e) => {
+                        setDivision(e.target.value);
+                        setServiceOrProduct('');
+                      }}
                       className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E8DFD1] text-sm focus:outline-none focus:border-[#C5A880] focus:bg-white transition"
                     >
                       {divisions.map((d) => (
@@ -1580,45 +1672,103 @@ export const ContactView: React.FC<ContactViewProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] uppercase tracking-[0.18em] text-[#525D58] mb-1.5 font-medium">
-                      Estimated Budget / Scope
+                      Select Activity / IT Service *
                     </label>
                     <select
-                      value={budgetRange}
-                      onChange={(e) => setBudgetRange(e.target.value)}
+                      value={divisionActivities.includes(serviceOrProduct) ? serviceOrProduct : '__custom__'}
+                      onChange={(e) => {
+                        if (e.target.value !== '__custom__') {
+                          setServiceOrProduct(e.target.value);
+                        }
+                      }}
                       className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E8DFD1] text-sm focus:outline-none focus:border-[#C5A880] focus:bg-white transition"
                     >
-                      <option value="Under $1,000 / Standard Package">Under $1,000 / Standard Package</option>
-                      <option value="$1,000 – $5,000">$1,000 – $5,000</option>
-                      <option value="$5,000 – $15,000">$5,000 – $15,000</option>
-                      <option value="$15,000 – $50,000">$15,000 – $50,000</option>
-                      <option value="$50,000+ Enterprise / Custom Contract">$50,000+ Enterprise / Custom Contract</option>
+                      {divisionActivities.map((act, idx) => (
+                        <option key={idx} value={act}>
+                          {act}
+                        </option>
+                      ))}
+                      <option value="__custom__">Custom / Other Activity (Specify Below)</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-[11px] uppercase tracking-[0.18em] text-[#525D58] mb-1.5 font-medium">
-                    Specific Product, Software, or Service of Interest
+                    Activity, Product, or Custom IT Service Name
                   </label>
                   <input
                     type="text"
                     value={serviceOrProduct}
                     onChange={(e) => setServiceOrProduct(e.target.value)}
-                    placeholder="e.g. Copetra AI, CREST School Portal, TradePOS, Cargoo, Custom Mobile App..."
+                    placeholder="e.g. Website development, Copetra AI, TradePOS, IT Support & Consultancy..."
                     className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E8DFD1] text-sm focus:outline-none focus:border-[#C5A880] focus:bg-white transition"
                   />
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.18em] text-[#525D58] mb-1.5 font-medium">
+                      Preferred Date
+                    </label>
+                    <input
+                      type="date"
+                      value={preferredDate}
+                      onChange={(e) => setPreferredDate(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E8DFD1] text-sm focus:outline-none focus:border-[#C5A880] focus:bg-white transition"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.18em] text-[#525D58] mb-1.5 font-medium">
+                      Session &amp; Time Slot
+                    </label>
+                    <select
+                      value={preferredSlot}
+                      onChange={(e) => setPreferredSlot(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E8DFD1] text-sm focus:outline-none focus:border-[#C5A880] focus:bg-white transition"
+                    >
+                      <option value="Morning (08:00 – 12:00 EAT) • Phone / Video Call">
+                        Morning (08:00–12:00) • Call/Video
+                      </option>
+                      <option value="Afternoon (12:00 – 16:00 EAT) • Phone / Video Call">
+                        Afternoon (12:00–16:00) • Call/Video
+                      </option>
+                      <option value="Evening (16:00 – 19:00 EAT) • WhatsApp / Call">
+                        Evening (16:00–19:00) • WhatsApp/Call
+                      </option>
+                      <option value="On-Site / Office Meeting (Dar es Salaam)">
+                        On-Site / Office Visit (Dar es Salaam)
+                      </option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.18em] text-[#525D58] mb-1.5 font-medium">
+                      Estimated Budget
+                    </label>
+                    <select
+                      value={budgetRange}
+                      onChange={(e) => setBudgetRange(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E8DFD1] text-sm focus:outline-none focus:border-[#C5A880] focus:bg-white transition"
+                    >
+                      <option value="Under $1,000 / Standard Package">Under $1,000 / Standard</option>
+                      <option value="$1,000 – $5,000">$1,000 – $5,000</option>
+                      <option value="$5,000 – $15,000">$5,000 – $15,000</option>
+                      <option value="$15,000 – $50,000">$15,000 – $50,000</option>
+                      <option value="$50,000+ Enterprise / Custom Contract">$50,000+ Enterprise</option>
+                    </select>
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-[11px] uppercase tracking-[0.18em] text-[#525D58] mb-1.5 font-medium">
-                    Project Requirements / Message Brief *
+                    Project Requirements / Activity Brief *
                   </label>
                   <textarea
                     rows={4}
                     required
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Describe your goals, project scope, timeline, or questions..."
+                    placeholder="Describe the IT service or activity you want to book, timeline, and key requirements..."
                     className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E8DFD1] text-sm focus:outline-none focus:border-[#C5A880] focus:bg-white transition"
                   />
                 </div>
@@ -1647,7 +1797,7 @@ export const ContactView: React.FC<ContactViewProps> = ({
                     className="w-full py-4 rounded-full bg-[#1A1A19] hover:bg-[#333330] disabled:opacity-50 text-white text-xs uppercase tracking-[0.22em] font-medium transition flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                   >
                     <Send className="w-4 h-4 text-[#C5A880]" />
-                    <span>{submitting ? 'Encrypting & Submitting...' : 'Submit Official Quotation Request'}</span>
+                    <span>{submitting ? 'Encrypting & Booking...' : 'Confirm Activity Booking'}</span>
                   </button>
                 </div>
               </form>

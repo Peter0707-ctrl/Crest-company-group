@@ -1,0 +1,16 @@
+node_modules
+dist
+.git
+.github
+server/data
+server/backups
+*.db
+*.db-wal
+*.db-shm
+*.enc
+*.pem
+*.key
+.env
+.env.*
+BOOTSTRAP_CREDENTIALS.txt
+*.log

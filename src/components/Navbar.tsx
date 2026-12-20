@@ -149,6 +149,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                               Partnerships
                             </button>
                             <button
+                              onClick={() => {
+                                onOpenQuoteModal('CREST TECHNOLOGIES');
+                                setBusinessesMenuOpen(false);
+                              }}
+                              className="text-[#8B5E4B] font-semibold hover:underline cursor-pointer"
+                            >
+                              Book IT Activity
+                            </button>
+                            <button
                               onClick={() => handleNavClick('businesses')}
                               className="text-[#856B49] font-medium inline-flex items-center gap-1 cursor-pointer"
                             >
@@ -238,7 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               { id: 'products', label: 'Products & Solutions' },
               { id: 'about', label: 'About Us' },
               { id: 'projects', label: 'Projects' },
-              { id: 'contact', label: 'Contact Us' }
+              { id: 'contact', label: 'Book IT / Activity (0779 304 500)' }
             ].map((item) => (
               <button
                 key={item.id}

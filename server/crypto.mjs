@@ -13,7 +13,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const DATA_DIR = path.resolve(__dirname, 'data');
+export const DATA_DIR = process.env.CREST_DATA_DIR
+  ? path.resolve(process.env.CREST_DATA_DIR)
+  : path.resolve(__dirname, 'data');
 const SECRETS_FILE = path.join(DATA_DIR, '.secrets.env');
 
 // Argon2id RFC 9106 / OWASP 2024 hardened parameters (64 MiB RAM, 3 passes, 1 lane)

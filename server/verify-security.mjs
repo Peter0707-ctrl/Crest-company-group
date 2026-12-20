@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { generateTotpForStep, sha256Hex } from './crypto.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BASE_URL = 'http://127.0.0.1:4000';
+const BASE_URL = process.env.TEST_BASE_URL || 'http://127.0.0.1:4000';
 const DIST_ASSETS = path.resolve(__dirname, '..', 'dist', 'assets');
 const BOOTSTRAP_FILE = path.join(__dirname, 'data', 'BOOTSTRAP_CREDENTIALS.txt');
 const DB_PATH = path.join(__dirname, 'data', 'crest_secure.db');

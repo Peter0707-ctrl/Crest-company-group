@@ -400,14 +400,66 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         e.stopPropagation();
                         onOpenQuoteModal(div.name);
                       }}
-                      className="text-[10px] uppercase tracking-wider text-[#856B49] hover:underline"
+                      className="text-[10px] uppercase tracking-wider font-semibold text-[#8B5E4B] hover:underline cursor-pointer"
                     >
-                      Inquire
+                      {div.id === 'crest-technologies' ? 'Book IT Activity' : 'Book Activity'}
                     </button>
                   </div>
                 </div>
               );
             })}
+          </div>
+
+          {/* Fast IT & Activity Booking Strip */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EAE3D5] shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-[#856B49] font-semibold block">
+                CREST TECHNOLOGIES • DIRECT IT ACTIVITY BOOKING
+              </span>
+              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#222826]">
+                Need an IT System, Website, Mobile App, or Tech Support?
+              </h3>
+              <p className="text-xs sm:text-sm text-[#525D58] font-light">
+                Pick any IT activity to schedule immediately with our engineering desk, or call Support directly on{' '}
+                <a href="tel:+255779304500" className="font-semibold text-[#8B5E4B] hover:underline">
+                  0779 304 500
+                </a>
+                .
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {[
+                  'Website design and development',
+                  'Mobile application development (Android and iOS)',
+                  'Artificial Intelligence (AI) engineering and solutions',
+                  'Point of Sale (POS) systems',
+                  'Enterprise Resource Planning (ERP)',
+                  'IT support and consultancy'
+                ].map((act) => (
+                  <button
+                    key={act}
+                    onClick={() => onOpenQuoteModal('CREST TECHNOLOGIES', act)}
+                    className="px-3 py-1.5 rounded-full bg-[#FAF8F5] hover:bg-[#222826] text-[#222826] hover:text-white border border-[#E8DFD1] text-[11px] transition cursor-pointer"
+                  >
+                    + {act}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+              <button
+                onClick={() => onOpenQuoteModal('CREST TECHNOLOGIES')}
+                className="px-6 py-3.5 rounded-full bg-[#222826] hover:bg-[#353E3B] text-white text-xs uppercase tracking-[0.2em] font-medium inline-flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <span>Book IT Activity</span>
+                <ArrowUpRight className="w-4 h-4 text-[#C5A880]" />
+              </button>
+              <a
+                href="tel:+255779304500"
+                className="px-6 py-3 rounded-full bg-[#FAF8F5] hover:bg-[#F5F0E6] text-[#8B5E4B] border border-[#D8CBB8] text-xs uppercase tracking-[0.18em] font-medium text-center transition"
+              >
+                Support: 0779 304 500
+              </a>
+            </div>
           </div>
         </div>
       </section>

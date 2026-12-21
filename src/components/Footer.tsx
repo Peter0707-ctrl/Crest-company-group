@@ -135,7 +135,15 @@ export const Footer: React.FC<FooterProps> = ({
                 </div>
                 <div className="flex items-center justify-between border-b border-neutral-900 pb-2">
                   <span className="text-white uppercase tracking-[0.16em] font-medium">Corporate Email</span>
-                  <span className="text-neutral-400 font-mono text-[11px]">info@crestgroup.co.tz</span>
+                  <a href="mailto:info@crestcompanygroup.com" className="text-[#C5A880] hover:text-white font-mono text-[11px] transition">
+                    info@crestcompanygroup.com
+                  </a>
+                </div>
+                <div className="flex items-center justify-between border-b border-neutral-900 pb-2">
+                  <span className="text-white uppercase tracking-[0.16em] font-medium">IT &amp; Support Email</span>
+                  <a href="mailto:support@crestcompanygroup.com" className="text-neutral-300 hover:text-white font-mono text-[11px] transition">
+                    support@crestcompanygroup.com
+                  </a>
                 </div>
                 <div className="flex items-center justify-between pt-0.5">
                   <span className="text-white uppercase tracking-[0.16em] font-medium">Headquarters</span>
@@ -159,6 +167,12 @@ export const Footer: React.FC<FooterProps> = ({
               </button>
             </div>
             <div className="flex items-center gap-6 text-[11px] uppercase tracking-[0.2em] font-medium">
+              <a
+                href="mailto:info@crestcompanygroup.com"
+                className="text-[#C5A880] hover:text-white transition"
+              >
+                Email Us
+              </a>
               <a
                 href="https://wa.me/255779304500?text=Hello%20CREST%20GROUP%2C%20I%20am%20visiting%20your%20official%20website%20and%20would%20like%20to%20speak%20with%20your%20team."
                 target="_blank"

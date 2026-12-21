@@ -1472,18 +1472,33 @@ export const ContactView: React.FC<ContactViewProps> = ({
               <div className="flex items-start gap-3.5">
                 <Mail className="w-5 h-5 text-[#856B49] shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-medium text-[#222826]">Official Emails</div>
-                  <div className="space-y-0.5 text-xs text-[#525D58] mt-0.5 font-mono">
-                    <div>info@crestgroup.co.tz</div>
-                    <div>tech@crestgroup.co.tz</div>
-                    <div>cargoo@crestgroup.co.tz</div>
-                    <div>partnerships@crestgroup.co.tz</div>
+                  <div className="font-medium text-[#222826]">Official Emails (Preferred Contact)</div>
+                  <div className="space-y-1 text-xs text-[#525D58] mt-1 font-mono">
+                    <div>
+                      <a href="mailto:info@crestcompanygroup.com" className="text-[#8B5E4B] hover:underline font-semibold">
+                        info@crestcompanygroup.com
+                      </a>{' '}
+                      <span className="font-sans text-[11px] text-[#525D58]">— General, Websites &amp; Partnerships</span>
+                    </div>
+                    <div>
+                      <a href="mailto:support@crestcompanygroup.com" className="text-[#8B5E4B] hover:underline font-semibold">
+                        support@crestcompanygroup.com
+                      </a>{' '}
+                      <span className="font-sans text-[11px] text-[#525D58]">— IT, Software &amp; Technical Desk</span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="pt-2 border-t border-[#F4EFE6] space-y-2.5">
+              <a
+                href="mailto:info@crestcompanygroup.com?subject=CREST%20GROUP%20Project%20or%20Service%20Inquiry"
+                className="w-full py-3.5 px-6 rounded-full bg-[#222826] hover:bg-[#353E3B] text-white text-xs uppercase tracking-[0.2em] font-medium flex items-center justify-center gap-2 transition"
+              >
+                <Mail className="w-4 h-4 text-[#C5A880]" />
+                <span>Email Us: info@crestcompanygroup.com</span>
+              </a>
               <a
                 href="tel:+255779304500"
                 className="w-full py-3.5 px-6 rounded-full bg-[#8B5E4B] hover:bg-[#774E3D] text-white text-xs uppercase tracking-[0.2em] font-medium flex items-center justify-center gap-2 transition"

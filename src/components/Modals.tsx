@@ -3,7 +3,6 @@ import {
   X,
   CheckCircle2,
   ArrowUpRight,
-  Sparkles,
   ShieldCheck,
   Layers,
   Cpu,
@@ -64,7 +63,7 @@ export const ProductDetailModal: React.FC<ProductModalProps> = ({
               {product.divisionName}
             </span>
             <span className="px-3 py-1 rounded-full bg-white border border-[#E8DFD1] text-[#525D58]">
-              ● {product.status}
+              {product.status}
             </span>
           </div>
 
@@ -82,7 +81,6 @@ export const ProductDetailModal: React.FC<ProductModalProps> = ({
           <div className="bg-[#FAF8F5] rounded-2xl p-5 sm:p-6 border border-[#EAE3D5]">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[#EFEAE1]">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#C5A880]" />
                 <span className="text-[11px] uppercase tracking-[0.2em] text-[#222826] font-medium">
                   {product.demoPreview.title}
                 </span>
@@ -143,7 +141,6 @@ export const ProductDetailModal: React.FC<ProductModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-[#FAF8F5] p-5 rounded-2xl border border-[#EAE3D5]">
               <h5 className="font-serif text-lg font-semibold text-[#222826] mb-3 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#856B49]" />
                 <span>Key Capabilities & Features</span>
               </h5>
               <ul className="space-y-2.5">

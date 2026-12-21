@@ -647,7 +647,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             {lockoutRemaining > 0 ? (
               <div className="text-center p-6 rounded-xl bg-red-950/30 border border-red-900/50 space-y-3">
-                <ShieldAlert className="w-8 h-8 text-red-400 mx-auto animate-pulse" />
+                <ShieldAlert className="w-8 h-8 text-red-400 mx-auto" />
                 <h3 className="text-sm font-semibold text-red-300 uppercase tracking-widest">
                   Server-Side IP Lockout Engaged
                 </h3>
@@ -836,11 +836,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   : 'bg-amber-50 border-amber-200 text-amber-900'
               }`}
             >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  httpsActive ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
-                }`}
-              />
               <span>
                 {httpsActive
                   ? 'HTTPS / TLS Active • AES-256-GCM Vault'

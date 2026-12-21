@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   ArrowUpRight,
   CheckCircle2,
-  Sparkles,
   Smartphone,
   Handshake,
   Search,
@@ -324,7 +323,7 @@ export const BusinessesView: React.FC<BusinessesViewProps> = ({
                   key={idx}
                   className="p-3 rounded-xl bg-[#FAF8F5] border border-[#EFEAE1] text-xs font-light text-[#222826] flex items-center gap-2"
                 >
-                  <Sparkles className="w-4 h-4 text-[#C5A880] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#C5A880] shrink-0" />
                   <span>{fp}</span>
                 </div>
               ))}

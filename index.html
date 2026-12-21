@@ -3,14 +3,86 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CREST GROUP | One Group. Multiple Industries. Unlimited Possibilities.</title>
-    <meta name="description" content="CREST GROUP Official Corporate Website & Digital Business Ecosystem (Est. 2026) — A diversified, technology-driven business group operating across Technology, Digital Marketing, Logistics, Foods & Beverages, Real Estate, Agribusiness, Education, and Investments." />
+    <title>CREST GROUP | Technology, Website Development, Software Engineering &amp; Multi-Industry Ventures</title>
+    <meta name="description" content="CREST GROUP (Est. 2026) — Tanzania's technology-first corporate ecosystem specializing in Website Design & Development, IT Solutions, Custom Software Engineering, AI (Copetra), POS/ERP (TradePOS), Logistics (Cargoo), Crest Foods & Ice Cream, Digital Media, and Real Estate." />
+    <meta name="keywords" content="CREST GROUP, CREST GROUP Tanzania, website development Tanzania, software engineering Dar es Salaam, IT solutions Tanzania, mobile app development East Africa, TradePOS, Copetra AI, Cargoo logistics, Crest Ice Cream" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://crestcompanygroup.com/" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!-- Zero external third-party font/script CDN requests: all fonts are self-hosted in /public/fonts -->
     <!-- HTTP Security Headers (CSP, X-Frame-Options, nosniff, Permissions-Policy, HSTS) are enforced via server/securityHeaders.mjs, vite.config.ts, and deploy/* -->
     <link rel="icon" type="image/jpeg" href="/crest-logo.jpg" />
     <link rel="apple-touch-icon" href="/crest-logo.jpg" />
-    <meta property="og:image" content="/crest-logo.jpg" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="CREST GROUP" />
+    <meta property="og:url" content="https://crestcompanygroup.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CREST GROUP | Technology, Website Development &amp; Software Engineering" />
+    <meta property="og:description" content="Led by website development, IT solutions, and software engineering — uniting technology, digital media, logistics, food production, and investments across East Africa." />
+    <meta property="og:image" content="https://crestcompanygroup.com/crest-logo.jpg" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CREST GROUP | Technology, Website Development &amp; Software Engineering" />
+    <meta name="twitter:description" content="Custom websites, software engineering, IT systems, AI platforms, and multi-industry ventures in East Africa." />
+    <meta name="twitter:image" content="https://crestcompanygroup.com/crest-logo.jpg" />
+
+    <!-- Structured Data (JSON-LD for Google Rich Results) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://crestcompanygroup.com/#organization",
+            "name": "CREST GROUP",
+            "url": "https://crestcompanygroup.com/",
+            "logo": "https://crestcompanygroup.com/crest-logo.jpg",
+            "foundingDate": "2026",
+            "description": "Technology-first corporate group specializing in Website Development, IT Solutions, Software Engineering, Artificial Intelligence, Logistics, Food & Beverage, Digital Media, and Commercial Real Estate in Tanzania and East Africa.",
+            "telephone": "+255779304500",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Dar es Salaam",
+              "addressCountry": "TZ"
+            },
+            "subOrganization": [
+              {
+                "@type": "Organization",
+                "name": "Crest Foods & Ice Cream",
+                "url": "https://cresticecream.com/"
+              },
+              {
+                "@type": "Organization",
+                "name": "TradePOS by CREST",
+                "url": "https://crestpos.business/"
+              }
+            ],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "CREST GROUP Services",
+              "itemListElement": [
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Website Design and Development" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Custom Software Engineering & Mobile Apps (Android and iOS)" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "IT Support, Infrastructure & Consultancy" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Artificial Intelligence (AI) Engineering — Copetra AI" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Point of Sale (POS) & ERP Systems — TradePOS" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Freight Logistics Technology — Cargoo" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Artisan Dairy & Confectionery — Crest Foods & Ice Cream" } }
+              ]
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://crestcompanygroup.com/#website",
+            "url": "https://crestcompanygroup.com/",
+            "name": "CREST GROUP",
+            "publisher": { "@id": "https://crestcompanygroup.com/#organization" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#FAF8F5] text-[#222826] font-sans antialiased selection:bg-[#C5A880] selection:text-white">
     <div id="root"></div>

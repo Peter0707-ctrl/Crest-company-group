@@ -92,7 +92,7 @@ const MAX_BODY_BYTES = 32 * 1024;
 const ALLOWED_HOSTS = new Set(
   [
     ...(process.env.ALLOWED_HOSTS ||
-      '127.0.0.1:4000,localhost:4000,127.0.0.1:5173,localhost:5173'
+      '127.0.0.1:4000,localhost:4000,127.0.0.1:5173,localhost:5173,crestcompanygroup.com,www.crestcompanygroup.com'
     ).split(','),
     process.env.RAILWAY_PUBLIC_DOMAIN || '',
     process.env.RAILWAY_PRIVATE_DOMAIN || ''
@@ -123,7 +123,9 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.webp': 'image/webp',
-  '.woff2': 'font/woff2'
+  '.woff2': 'font/woff2',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8'
 };
 
 bootstrapDatabase();

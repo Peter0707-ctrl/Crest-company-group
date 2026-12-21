@@ -47,7 +47,7 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
             </div>
             <p className="text-xs sm:text-sm text-neutral-400 font-light max-w-xl leading-relaxed">
-              A diversified, technology-driven corporate enterprise operating across proprietary software, Artificial Intelligence, modern freight logistics, agro-processing, and strategic real estate ventures.
+              A technology-first corporate enterprise specializing in website development, IT &amp; software engineering, Artificial Intelligence, digital media, freight logistics, food production, education, and strategic investments.
             </p>
           </div>
 
@@ -87,9 +87,7 @@ export const Footer: React.FC<FooterProps> = ({
                   { label: 'Crest Technologies', tab: 'businesses' },
                   { label: 'Copetra AI Engine', tab: 'products' },
                   { label: 'Cargoo Freight Marketplace', tab: 'products' },
-                  { label: 'Crest Creamery Foods', tab: 'businesses' },
-                  { label: 'Commercial Real Estate', tab: 'businesses' },
-                  { label: 'Agribusiness Hubs', tab: 'businesses' }
+                  { label: 'Crest Creamery Foods', tab: 'businesses' }
                 ].map((item, idx) => (
                   <li key={idx}>
                     <button

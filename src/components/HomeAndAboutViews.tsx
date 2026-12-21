@@ -62,14 +62,6 @@ const INVESTOR_SHOWCASE_SLIDES = [
     desc: 'Modern industrial processing and packaging plant for artisanal confectionery, ice cream, and dairy FMCG products.',
     image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=1600&q=85',
     animClass: 'anim-showcase-2'
-  },
-  {
-    title: 'Commercial Real Estate Hubs',
-    sector: 'Warehousing & Agribusiness Logistics Hubs',
-    status: 'Seeking Land & Joint-Venture Partners',
-    desc: 'Strategic acquisition of cold-chain logistics hubs, prime commercial land, and modern agribusiness warehousing.',
-    image: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?auto=format&fit=crop&w=1600&q=85',
-    animClass: 'anim-showcase-3'
   }
 ];
 
@@ -189,10 +181,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div>
                 <span className="font-serif font-semibold text-sm sm:text-base text-[#1A1A19]">Crest Creamery Foods</span>
                 <span className="text-xs sm:text-sm text-[#525D58] block font-light">Artisanal Dairy &amp; Industrial Confectionery Plant</span>
-              </div>
-              <div>
-                <span className="font-serif font-semibold text-sm sm:text-base text-[#1A1A19]">Commercial Real Estate</span>
-                <span className="text-xs sm:text-sm text-[#525D58] block font-light">Strategic Land Acquisition &amp; Cold-Chain Agribusiness Hubs</span>
               </div>
             </div>
 
@@ -570,7 +558,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
             Building a Diversified, Technology-Driven Business Institution.
           </p>
           <p className="text-sm sm:text-base text-[#525D58] font-light leading-relaxed max-w-2xl mx-auto">
-            Established in 2026, CREST GROUP leads with Technology, Website Development, IT Solutions, and Software Engineering—expanding into Artificial Intelligence, digital communication, smart logistics, consumer products, real estate, agribusiness, education, and strategic investments under one disciplined corporate umbrella.
+            Established in 2026, CREST GROUP leads with Technology, Website Development, IT Solutions, and Software Engineering—expanding into Artificial Intelligence, digital communication, smart logistics, consumer products, education, and strategic investments under one disciplined corporate umbrella.
           </p>
         </div>
       </section>
@@ -588,7 +576,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
             CREST GROUP was founded with a clear strategic thesis: in rapidly modernizing economies, the most resilient enterprises are those that combine deep technological capability with real-world industry execution.
           </p>
           <p className="text-sm sm:text-base text-[#525D58] font-light leading-relaxed">
-            Our software division builds the proprietary technology that powers retail commerce (<strong>TradePOS</strong>), school administration (<strong>CREST School Portal</strong>), enterprise AI (<strong>Copetra AI</strong>), and regional freight movement (<strong>Cargoo</strong>)—while our media, foods, real estate, agribusiness, and investment divisions expand our commercial footprint across tangible industries.
+            Our software division builds the proprietary technology that powers retail commerce (<strong>TradePOS</strong>), school administration (<strong>CREST School Portal</strong>), enterprise AI (<strong>Copetra AI</strong>), and regional freight movement (<strong>Cargoo</strong>)—while our media, foods, education, and investment divisions expand our commercial footprint across tangible industries.
           </p>
         </div>
 
@@ -654,7 +642,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
               {
                 horizon: 'Horizon 3 • Strategic Horizon',
                 title: 'Long-Term Expansion',
-                desc: 'Expanding into Real Estate, Agribusiness, Education & Training, and Investments.',
+                desc: 'Expanding into Education & Training and Strategic Venture Investments.',
                 divs: divisions.filter((d) => d.phase === 'Phase 3: Long-Term Expansion')
               }
             ].map((stage, i) => (

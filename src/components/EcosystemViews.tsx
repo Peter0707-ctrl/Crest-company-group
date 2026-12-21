@@ -716,9 +716,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ projects, onOpenQuot
     'Technology & AI',
     'Software Systems',
     'Transport & Logistics',
-    'Foods & Beverages',
-    'Real Estate',
-    'Agribusiness & Education'
+    'Foods & Beverages'
   ];
 
   const list = cat === 'ALL' ? projects : projects.filter((p) => p.category === cat);
@@ -734,7 +732,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({ projects, onOpenQuot
             Projects & Portfolio
           </h1>
           <p className="text-sm sm:text-base text-[#525D58] font-light max-w-2xl mx-auto">
-            From proprietary AI and enterprise software systems to the Cargoo logistics marketplace, Crest Creamery food production, real estate developments, and agribusiness value chains.
+            From proprietary AI, websites, and enterprise software systems to the Cargoo logistics marketplace and Crest Creamery food production.
           </p>
         </div>
       </section>
@@ -970,8 +968,8 @@ export const PartnershipsView: React.FC<PartnershipsViewProps> = ({
                 desc: 'Become an authorized regional distributor or retail supermarket stockist for CREST Foods & Beverages.'
               },
               {
-                title: 'Real Estate, Agribusiness & Venture Co-Investment',
-                desc: 'Participate in structured joint ventures across property development, commercial farming value chains, and new venture incubation.'
+                title: 'Education, Training & Venture Co-Investment',
+                desc: 'Participate in structured joint ventures across technology academies, enterprise software incubation, and strategic investments.'
               }
             ].map((item, i) => (
               <div
@@ -1214,12 +1212,6 @@ export const PartnershipsView: React.FC<PartnershipsViewProps> = ({
                 sector: 'FMCG Food Processing',
                 status: 'Seeking Plant Expansion Capital',
                 desc: 'Modern artisanal dairy confectionery, signature ice cream, and industrial dairy packaging plant.'
-              },
-              {
-                name: 'Commercial Real Estate',
-                sector: 'Property & Agribusiness',
-                status: 'Seeking Land & Cold-Chain Partners',
-                desc: 'Strategic acquisition of commercial warehousing, prime urban development, and cold-chain hubs.'
               }
             ].map((item, idx) => (
               <div

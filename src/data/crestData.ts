@@ -177,84 +177,8 @@ export const INITIAL_DIVISIONS: Division[] = [
     heroImage: '/crest-food-beverage.jpg'
   },
   {
-    id: 'crest-properties',
-    code: 'DIV-05',
-    name: 'CREST PROPERTIES & REAL ESTATE',
-    shortName: 'Properties & Real Estate',
-    tagline: 'Real Estate, Property Development & Property-Related Investments',
-    description:
-      'Creating enduring architectural and commercial value through strategic land acquisition, modern residential and commercial developments, turnkey construction projects, and professional property management.',
-    phase: 'Phase 3: Long-Term Expansion',
-    iconName: 'Building2',
-    accentColor: '#D4AF37',
-    activities: [
-      'Real estate development',
-      'Property investment',
-      'Property management',
-      'Commercial and residential property development',
-      'Building and construction projects',
-      'Property leasing and rental management',
-      'Land acquisition and development',
-      'Real estate partnerships'
-    ],
-    flagshipProducts: [
-      'CREST Commercial & Mixed-Use Developments',
-      'CREST Smart Property & Tenant Management System'
-    ],
-    featuredProjects: [
-      'Crest Executive Business Park & Mixed-Use Concept',
-      'Strategic Land Banking & Serviced Plots Initiative'
-    ],
-    metrics: [
-      { label: 'Real Estate Services', value: '8' },
-      { label: 'Asset Classes', value: 'Commercial & Residential' },
-      { label: 'Focus', value: 'Sustainable Value' }
-    ],
-    partnershipModel:
-      'Joint venture land development, institutional real estate syndication, construction partnerships, and corporate leasing.',
-    heroImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80'
-  },
-  {
-    id: 'crest-agribusiness',
-    code: 'DIV-06',
-    name: 'CREST AGRIBUSINESS',
-    shortName: 'Agribusiness',
-    tagline: 'Agriculture, Livestock & Agricultural Value Chains',
-    description:
-      'Modernizing agricultural production and value addition. We integrate commercial crop farming, livestock management, agro-processing, and precision Agritech solutions to strengthen regional food security and trade.',
-    phase: 'Phase 3: Long-Term Expansion',
-    iconName: 'Sprout',
-    accentColor: '#4ADE80',
-    activities: [
-      'Commercial agriculture',
-      'Crop production',
-      'Livestock farming',
-      'Agricultural processing',
-      'Agricultural distribution',
-      'Agribusiness investments',
-      'Agricultural technology solutions',
-      'Partnerships with farmers and agricultural enterprises'
-    ],
-    flagshipProducts: [
-      'CREST Agro-Processing & Outgrower Network',
-      'AgriPulse Smart Farm Management Platform'
-    ],
-    featuredProjects: [
-      'Integrated Commercial Crop & Livestock Value Chain Project',
-      'Digital Farmer Cooperative & Market Linkage Platform'
-    ],
-    metrics: [
-      { label: 'Value Chain Pillars', value: '8' },
-      { label: 'Integration', value: 'Farm-to-Market' },
-      { label: 'Tech Enabler', value: 'Precision Agritech' }
-    ],
-    partnershipModel:
-      'Outgrower farmer cooperatives, agro-processing off-take agreements, agricultural input partnerships, and impact investments.',
-    heroImage: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1200&q=80'
-  },
-  {
     id: 'crest-education',
-    code: 'DIV-07',
+    code: 'DIV-05',
     name: 'CREST EDUCATION & TRAINING',
     shortName: 'Education & Training',
     tagline: 'Education, Professional Development & Technology Training',
@@ -715,34 +639,6 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     deliverables: ['Formulation & Production Line', 'Brand Packaging Suite', 'Cold-Chain Fleet Integration', 'Retail Stockist Program'],
     year: '2026',
     clientOrScope: 'FMCG & Consumer Retail Market'
-  },
-  {
-    id: 'proj-executive-park',
-    title: 'CREST Commercial & Residential Property Initiative',
-    divisionId: 'crest-properties',
-    divisionName: 'CREST Properties & Real Estate',
-    category: 'Real Estate',
-    status: 'Strategic Initiative',
-    summary:
-      'Strategic land acquisition, modern commercial workspace planning, residential housing development, and digital property leasing management.',
-    impact: 'Builds high-yield real estate assets and modern workspaces for growing businesses and families.',
-    deliverables: ['Land Acquisition & Masterplan', 'Commercial & Residential Design', 'Property Leasing Portal', 'Investor Co-Development Model'],
-    year: '2026–2027',
-    clientOrScope: 'Real Estate Investors & Corporate Tenants'
-  },
-  {
-    id: 'proj-agritech-chain',
-    title: 'CREST Integrated Agribusiness & Smart Outgrower Program',
-    divisionId: 'crest-agribusiness',
-    divisionName: 'CREST Agribusiness',
-    category: 'Agribusiness & Education',
-    status: 'Strategic Initiative',
-    summary:
-      'Combining commercial crop and livestock production with agricultural processing, distribution, and digital farm management tools for partner farmers.',
-    impact: 'Connects primary agricultural production directly to processing and urban food distribution networks.',
-    deliverables: ['Commercial Farm Operations', 'Agro-Processing Unit', 'Outgrower Partner Network', 'Agri-Supply Distribution'],
-    year: '2026–2028',
-    clientOrScope: 'Agricultural Value Chain & Food Security'
   }
 ];
 

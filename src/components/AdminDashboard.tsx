@@ -775,7 +775,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
 
           <div className="text-center text-[10px] text-neutral-500 font-mono space-y-1">
-            <p>CREST GROUP SECURITY OPERATIONS CENTER (SOC) • 2026</p>
+            <p>CREST GROUP SECURITY OPERATIONS CENTER (SOC) • 2027</p>
             <p>All authentication attempts are recorded in an HMAC-SHA256 tamper-evident audit chain.</p>
           </div>
         </div>

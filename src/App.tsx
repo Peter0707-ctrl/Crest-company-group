@@ -19,6 +19,7 @@ import {
 } from './data/crestData';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { NewYearWishes2027 } from './components/NewYearWishes2027';
 import { HomeView, AboutView } from './components/HomeAndAboutViews';
 import {
   BusinessesView,
@@ -164,23 +165,27 @@ export function App() {
 
   if (activeTab === 'admin') {
     return (
-      <AdminDashboard
-        divisions={divisions}
-        products={products}
-        projects={projects}
-        news={news}
-        onCatalogSynced={(additions) => setCmsAdditions(deepSanitizePayload(additions))}
-        onBackToSite={(tab) => {
-          window.location.hash = '';
-          setActiveTab(tab || 'home');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-      />
+      <>
+        <NewYearWishes2027 />
+        <AdminDashboard
+          divisions={divisions}
+          products={products}
+          projects={projects}
+          news={news}
+          onCatalogSynced={(additions) => setCmsAdditions(deepSanitizePayload(additions))}
+          onBackToSite={(tab) => {
+            window.location.hash = '';
+            setActiveTab(tab || 'home');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      </>
     );
   }
 
   return (
     <div className="min-h-screen flex flex-col bg-cream-50 text-crest-950">
+      <NewYearWishes2027 />
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
